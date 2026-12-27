@@ -13,18 +13,26 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
+    /* Paper ramp, tinted faintly toward solder-mask green */
     --paper: #F6F7F4;
     --ink: #1B2420;
-    --muted: #56605B;
-    --rule: #C9CFCB;
+    --ink-2: #46504B;
+    --ink-3: #66706B;
+    --hair: rgb(27 36 32 / 0.12);
+    /* One accent: solder mask */
     --mask: #0F5B3B;
-    --gold: #C8A13A;
-    --gold-hi: #E2BC4C;
-    --epoxy: #23292B;
-    --leg-off: #A4ACA7;
+    /* The chip's own materials */
+    --epoxy-top: #2B3134;
+    --epoxy-bottom: #1F2426;
+    --etch: #9AA4A0;
+    --tin-top: #C9CFCB;
+    --tin-bottom: #9EA6A2;
+    --gold-top: #E3C463;
+    --gold-bottom: #B48D2A;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
     --cond: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
   }
@@ -38,117 +46,104 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--sans);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-size: 16px;
+    line-height: 24px;
     font-variant-numeric: tabular-nums;
   }
 
-  a { color: var(--mask); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a { color: var(--mask); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-color 150ms var(--ease); }
   a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 2px solid var(--mask); outline-offset: 3px; border-radius: 2px; }
+  :focus-visible { outline: 2px solid var(--mask); outline-offset: 4px; border-radius: 4px; }
 
-  .wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* Placeholder text you still need to replace. Remove class="fill" once done. */
-  .fill {
-    color: var(--muted);
-    font-style: italic;
-    text-decoration: underline dotted var(--gold);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.28em;
-  }
+  .wrap { width: min(100% - 48px, 1024px); margin-inline: auto; }
 
-  /* Top strip: the datasheet header */
-  .strip { background: var(--mask); color: #EAF2EC; font-size: 0.9375rem; }
-  .strip-inner { display: flex; align-items: center; gap: 1.25rem; min-height: 2.75rem; }
-  .site { font-weight: 600; letter-spacing: 0.01em; }
-  .updated { margin-left: auto; opacity: 0.85; }
+  /* Placeholder text still to replace. Delete class="fill" once done. */
+  .fill { color: var(--ink-3); text-decoration: underline dotted var(--ink-3); text-underline-offset: 4px; }
+
+  /* Datasheet header strip */
+  .strip { background: var(--mask); color: #EAF2EC; font-size: 14px; line-height: 20px; }
+  .strip-inner { display: flex; align-items: center; gap: 20px; min-height: 44px; }
+  .site { font-weight: 500; }
+  .updated { margin-left: auto; opacity: 0.8; }
   .pdf {
+    height: 32px; padding: 0 12px;
     font: inherit; font-weight: 500; color: inherit; cursor: pointer;
-    background: transparent; border: 1px solid rgb(234 242 236 / 0.5); border-radius: 3px;
-    padding: 0.2rem 0.75rem;
+    background: transparent; border: 1px solid rgb(234 242 236 / 0.4); border-radius: 8px;
+    transition: background-color 150ms var(--ease), transform 150ms var(--ease);
   }
   .pdf:hover { background: rgb(234 242 236 / 0.12); }
+  .pdf:active { transform: scale(0.98); }
   .pdf:focus-visible { outline-color: #EAF2EC; }
 
   /* Title block */
-  .title { padding: 3rem 0 1.5rem; border-bottom: 3px solid var(--mask); }
+  .title { padding: 48px 0 24px; border-bottom: 2px solid var(--ink); }
   .part {
     margin: 0;
     font-family: var(--cond);
-    font-weight: 700;
-    font-size: clamp(3.25rem, 11vw, 7.5rem);
-    line-height: 0.88;
-    letter-spacing: -0.005em;
+    font-weight: 600;
+    font-size: clamp(52px, 11vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
     text-transform: uppercase;
   }
-  .role { margin: 1rem 0 0; font-size: 1.25rem; line-height: 1.45; max-width: 34em; color: var(--ink); }
+  .role { margin: 16px 0 0; font-size: 20px; line-height: 28px; max-width: 36rem; color: var(--ink-2); }
 
   h2 {
-    margin: 0 0 1rem;
-    font-size: 1.375rem;
-    line-height: 1.25;
-    font-weight: 600;
-    color: var(--mask);
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 0 16px;
+    font-size: 20px; line-height: 28px; font-weight: 500;
   }
-  h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+  h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
 
-  main > section { padding-block: 2.25rem; border-top: 1px solid var(--rule); }
+  main > section { padding-block: 40px; border-top: 1px solid var(--hair); }
 
-  /* Features + pinout */
-  .lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-    padding-block: 2.25rem 2.5rem;
-  }
-  .lead > section { padding: 0; border: 0; }
-  @media (min-width: 52rem) {
-    .lead { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 3.5rem; }
+  /* What I work on + the chip */
+  .lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 40px; }
+  @media (min-width: 960px) {
+    .lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 56px; }
   }
 
   .features ul { list-style: none; margin: 0; padding: 0; }
-  .features li { padding: 0.55rem 0 0.55rem 1.25rem; position: relative; border-top: 1px solid var(--rule); max-width: 36em; }
-  .features li:last-child { border-bottom: 1px solid var(--rule); }
-  .features li::before {
-    content: ""; position: absolute; left: 0; top: 1.05rem;
-    width: 0.5rem; height: 0.5rem; border-radius: 1px; background: var(--gold);
-  }
-  .features strong { font-weight: 600; display: block; }
-  .features span { color: var(--muted); }
+  .features li { padding-block: 8px; border-top: 1px solid var(--hair); max-width: 36em; }
+  .features li:last-child { border-bottom: 1px solid var(--hair); }
+  .features strong { display: block; font-weight: 500; }
+  .features span { color: var(--ink-2); }
 
-  /* The chip: an 8-pin DIP package whose pins are links */
+  /* An 8-pin DIP package. A pin lights up once it is wired to a link. */
   .pinout { margin: 0; }
   .chip {
-    --row: 3.1rem;
+    --row: 48px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) 136px minmax(max-content, 1fr);
     grid-template-rows: repeat(4, var(--row));
-    padding-block: 1.1rem;
-    max-width: 30rem;
+    padding-block: 16px;
+    max-width: 480px;
     margin-inline: auto;
   }
   .body {
     grid-column: 2; grid-row: 1 / -1;
     position: relative;
-    margin-block: -1.1rem;
-    background: var(--epoxy);
-    border-radius: 5px;
-    box-shadow: inset 0 0 0 1px #343C3F, inset 0 -6px 0 rgb(0 0 0 / 0.18);
+    margin-block: -16px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--epoxy-top), var(--epoxy-bottom));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.08);
     display: grid; place-content: center; text-align: center;
-    color: #D3D9D5;
   }
-  .body::before { /* the notch at the top edge */
-    content: ""; position: absolute; top: -0.7rem; left: 50%;
-    width: 1.4rem; height: 1.4rem; margin-left: -0.7rem;
+  .body::before { /* the notch */
+    content: ""; position: absolute; top: -12px; left: 50%;
+    width: 24px; height: 24px; margin-left: -12px;
     border-radius: 50%; background: var(--paper);
   }
-  .body::after { /* pin 1 marker */
-    content: ""; position: absolute; top: 1rem; left: 0.9rem;
-    width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #3B4447;
+  .body::after { /* pin 1 dimple */
+    content: ""; position: absolute; top: 16px; left: 16px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #1A1E20;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.06);
   }
-  .mark { font-family: var(--cond); font-weight: 600; font-size: 1.5rem; letter-spacing: 0.04em; line-height: 1; }
-  .mark small { display: block; margin-top: 0.4rem; font-family: var(--sans); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.02em; color: #9AA4A0; }
+  .mark { font-family: var(--cond); font-weight: 500; font-size: 24px; line-height: 1; letter-spacing: 0.04em; color: var(--etch); }
+  .mark small { display: block; margin-top: 8px; font-family: var(--sans); font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: 0.02em; color: #7D8783; }
 
   .pin {
     grid-row: var(--r);
@@ -160,99 +155,101 @@
   }
   .pin.l { grid-column: 1; justify-content: flex-end; }
   .pin.r { grid-column: 3; justify-content: flex-start; }
-  .label { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; padding-inline: 0.65rem; }
+  .label { white-space: nowrap; line-height: 20px; padding-inline: 12px; transition: color 150ms var(--ease); }
   .pin.l .label { text-align: right; }
-  .leg {
+  .pin.nc { color: var(--ink-3); font-weight: 400; }
+
+  .leg, .pad {
+    position: relative;
     flex: none;
-    width: 1.85rem; height: 1.05rem;
-    display: grid; place-items: center;
-    font-size: 0.6875rem; font-weight: 600; color: var(--epoxy);
-    background: var(--leg-off);
+    width: 28px; height: 16px;
+    background: linear-gradient(180deg, var(--tin-top), var(--tin-bottom));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
   }
   .pin.l .leg { border-radius: 2px 0 0 2px; }
   .pin.r .leg { border-radius: 0 2px 2px 0; }
-  a.pin:hover .label { color: var(--mask); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-  a.pin:hover .leg { background: var(--gold-hi); }
-  a.pin:focus-visible { outline-offset: 2px; }
-  .pin:not(a) { color: var(--muted); font-weight: 400; }
-
-  /* Power-up: pins light in numbered order, once, on load */
-  .leg { animation: powerup 260ms ease-out forwards; animation-delay: calc(250ms + var(--n) * 110ms); }
-  @keyframes powerup { to { background: var(--gold); } }
-  @media (prefers-reduced-motion: reduce) {
-    .leg { animation: none; background: var(--gold); }
+  .leg::before, .pad::before { /* gold plating, shown when connected */
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, var(--gold-top), var(--gold-bottom));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+    opacity: 0;
+  }
+  .leg::after, .pad::after { /* pin number */
+    content: attr(data-n); position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 12px; line-height: 1; font-weight: 500; color: #2A2F2C;
   }
 
-  .pinout figcaption { margin-top: 1.25rem; text-align: center; font-size: 0.875rem; color: var(--muted); }
+  a.pin .leg::before { animation: power-up 300ms var(--ease) forwards; animation-delay: calc(250ms + var(--n) * 60ms); }
+  @keyframes power-up { to { opacity: 1; } }
+  a.pin:hover .label { color: var(--mask); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  a.pin:focus-visible { outline-offset: 2px; }
+
+  /* Section headings carry the pin that links to them */
+  .pad { display: inline-block; border-radius: 2px; }
+  .pad::before { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.pin .leg::before { animation: none; opacity: 1; }
+    *, *::before, *::after { transition: none !important; }
+  }
+
+  .pinout figcaption { margin-top: 20px; text-align: center; font-size: 14px; line-height: 20px; color: var(--ink-3); }
 
   /* Prose */
-  .prose p { margin: 0 0 1rem; max-width: 38em; }
+  .prose p { margin: 0 0 16px; max-width: 38em; }
   .prose p:last-child { margin-bottom: 0; }
 
-  /* Datasheet tables */
+  /* Tables */
   .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 1rem; }
-  caption { text-align: left; color: var(--muted); font-size: 0.9375rem; padding-bottom: 0.75rem; }
-  th, td { text-align: left; vertical-align: top; padding: 0.65rem 1rem 0.65rem 0; border-bottom: 1px solid var(--rule); }
-  thead th { font-weight: 600; font-size: 0.9375rem; color: var(--muted); border-bottom: 2px solid var(--ink); padding-top: 0; }
-  tbody th { font-weight: 600; white-space: nowrap; width: 12rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--hair); }
+  thead th { font-weight: 500; font-size: 14px; line-height: 20px; color: var(--ink-3); border-bottom: 1px solid var(--ink); padding-top: 0; }
+  tbody th { font-weight: 500; white-space: nowrap; width: 192px; }
   td:last-child, th:last-child { padding-right: 0; }
 
-  /* Projects */
-  .projects { list-style: none; margin: 0; padding: 0; }
-  .projects li { display: grid; gap: 0.25rem 2rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); }
-  .projects li:first-child { border-top: 2px solid var(--ink); }
-  .projects p { margin: 0; max-width: 40em; }
-  .projects .built { color: var(--muted); font-size: 0.9375rem; }
-  @media (min-width: 52rem) {
-    .projects li { grid-template-columns: 14rem minmax(0, 1fr); }
-    .projects li > :not(h3) { grid-column: 2; }
-    .projects h3 { grid-row: 1 / span 3; }
+  /* Projects and experience share one row pattern */
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .rows li { display: grid; gap: 4px 32px; padding-block: 16px; border-bottom: 1px solid var(--hair); }
+  .rows p { margin: 0; max-width: 40em; }
+  .rows .meta { color: var(--ink-3); font-size: 14px; line-height: 20px; }
+  @media (min-width: 832px) {
+    .rows li { grid-template-columns: 224px minmax(0, 1fr); }
+    .rows li > :first-child { grid-row: 1 / span 3; }
+    .rows li > :not(:first-child) { grid-column: 2; }
   }
 
-  /* Experience: the revision history */
-  .history { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
-  .history li { display: grid; gap: 0.15rem 2rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); }
-  .history .when { color: var(--muted); font-size: 0.9375rem; }
-  .history p { margin: 0; max-width: 40em; }
-  @media (min-width: 52rem) {
-    .history li { grid-template-columns: 14rem minmax(0, 1fr); }
-    .history .when { grid-row: 1 / span 2; padding-top: 0.1rem; }
-    .history li > :not(.when) { grid-column: 2; }
-  }
+  /* Footer */
+  .site-foot { padding-block: 24px 40px; border-top: 1px solid var(--hair); }
+  .site-foot .contact { padding-bottom: 24px; }
+  .site-foot .contact p { margin: 0 0 12px; max-width: 38em; }
+  .links { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .colophon { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-3); }
 
-  /* Contact footer */
-  .contact { padding-block: 2.5rem 3rem; border-top: 3px solid var(--mask); margin-top: 0.5rem; }
-  .contact p { margin: 0 0 0.75rem; max-width: 38em; }
-  .links { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
-  .colophon { margin-top: 2.5rem; font-size: 0.875rem; color: var(--muted); }
-
-  @media (max-width: 30rem) {
-    body { font-size: 1rem; }
-    .strip-inner { gap: 0.75rem; font-size: 0.875rem; }
+  @media (max-width: 480px) {
+    .strip-inner { gap: 12px; }
     .updated { display: none; }
     .pdf { margin-left: auto; }
-    .title { padding-top: 2.25rem; }
-    .chip { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr); --row: 2.9rem; }
-    .mark { font-size: 1.2rem; }
-    .label { font-size: 0.9375rem; padding-inline: 0.45rem; }
-    .leg { width: 1.5rem; }
+    .title { padding-top: 40px; }
+    .chip { grid-template-columns: minmax(max-content, 1fr) 104px minmax(max-content, 1fr); --row: 44px; }
+    .mark { font-size: 20px; }
+    .label { font-size: 14px; padding-inline: 8px; }
+    .leg { width: 24px; }
     tbody th { white-space: normal; width: auto; }
   }
 
   @media print {
     @page { margin: 14mm; }
-    body { background: #fff; font-size: 10.5pt; }
+    body { background: #fff; font-size: 10.5pt; line-height: 1.45; }
     .wrap { width: 100%; }
-    .strip, .title, .contact { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .strip, .body, .leg, .pad, .leg::before, .pad::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .pdf { display: none; }
-    .title { padding-top: 1.5rem; }
+    .title { padding-top: 24px; }
     .part { font-size: 44pt; }
-    section { padding-block: 1rem; }
-    .lead { grid-template-columns: 1.05fr 1fr; gap: 2rem; padding-block: 1rem; }
-    .leg { animation: none; background: var(--gold); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .fill { text-decoration: none; }
+    main > section { padding-block: 16px; }
+    .lead { grid-template-columns: 1fr 1fr; gap: 32px; padding-block: 16px; }
+    a.pin .leg::before { animation: none; opacity: 1; }
+    .body { box-shadow: none; }
     li, tr { break-inside: avoid; }
     a { color: var(--ink); }
   }
@@ -261,9 +258,10 @@
 <body>
 <!--
   How to edit this page
-  - Anything with class="fill" is placeholder text. Replace the words, then delete class="fill".
-  - The chip's pins are links: change the href="" on pins 1–3 to your email, LinkedIn and GitHub.
-  - Keep the CNAME file next to this one: it tells GitHub Pages to serve the site at venkateshs.cv.
+  - Hidden sections: delete the word hidden on a <section> to show it, once its placeholders
+    (class="fill") are replaced with your real details.
+  - Connecting a pin: change <span class="pin l nc" ...> to <a class="pin l" href="..." ...>,
+    close it with </a>, and delete its "not connected yet" note. Connected pins light up gold.
 -->
 <header class="strip">
   <div class="wrap strip-inner">
@@ -276,18 +274,18 @@
 <main class="wrap">
   <header class="title">
     <h1 class="part">Venkatesh S</h1>
-    <p class="role">Embedded systems engineer working across PLC automation, firmware, PCB design and app design.</p>
+    <p class="role">Embedded systems engineer working across PLC automation, firmware, PCB design and app design</p>
   </header>
 
   <div class="lead">
     <section class="features" aria-labelledby="work-h">
       <h2 id="work-h">What I work on</h2>
       <ul>
-        <li><strong>PLC programming</strong> <span>Control logic for machines and industrial automation.</span></li>
-        <li><strong>Embedded firmware</strong> <span>Code for microcontrollers, from drivers up to application logic.</span></li>
-        <li><strong>PCB design</strong> <span>Schematics, board layout and bring-up of new hardware.</span></li>
-        <li><strong>App design</strong> <span>Apps and interfaces for controlling and monitoring devices.</span></li>
-        <li><strong>R&amp;D</strong> <span>Prototyping and testing new product ideas.</span></li>
+        <li><strong>PLC programming</strong> <span>Control logic for machines and industrial automation</span></li>
+        <li><strong>Embedded firmware</strong> <span>Code for microcontrollers, from drivers up to application logic</span></li>
+        <li><strong>PCB design</strong> <span>Schematics, board layout and bring-up of new hardware</span></li>
+        <li><strong>App design</strong> <span>Apps and interfaces for controlling and monitoring devices</span></li>
+        <li><strong>R&amp;D</strong> <span>Prototyping and testing new product ideas</span></li>
       </ul>
     </section>
 
@@ -295,28 +293,27 @@
       <nav class="chip" aria-label="Contact links and page sections">
         <div class="body" aria-hidden="true"><span class="mark">VS&#8209;26<small>venkateshs.cv</small></span></div>
 
-        <a class="pin l" style="--r:1" href="mailto:you@example.com"><span class="label">Email</span><span class="leg" style="--n:1" aria-hidden="true">1</span></a>
-        <a class="pin l" style="--r:2" href="https://www.linkedin.com/in/"><span class="label">LinkedIn</span><span class="leg" style="--n:2" aria-hidden="true">2</span></a>
-        <a class="pin l" style="--r:3" href="https://github.com/"><span class="label">GitHub</span><span class="leg" style="--n:3" aria-hidden="true">3</span></a>
-        <span class="pin l" style="--r:4"><span class="label fill">Your city</span><span class="leg" style="--n:4" aria-hidden="true">4</span></span>
+        <span class="pin l nc" style="--r:1"><span class="label">Email<span class="sr-only">, not connected yet</span></span><span class="leg" data-n="1" style="--n:1" aria-hidden="true"></span></span>
+        <span class="pin l nc" style="--r:2"><span class="label">LinkedIn<span class="sr-only">, not connected yet</span></span><span class="leg" data-n="2" style="--n:2" aria-hidden="true"></span></span>
+        <span class="pin l nc" style="--r:3"><span class="label">GitHub<span class="sr-only">, not connected yet</span></span><span class="leg" data-n="3" style="--n:3" aria-hidden="true"></span></span>
+        <span class="pin l nc" style="--r:4"><span class="label">Location<span class="sr-only">, not connected yet</span></span><span class="leg" data-n="4" style="--n:4" aria-hidden="true"></span></span>
 
-        <a class="pin r" style="--r:4" href="#contact"><span class="leg" style="--n:5" aria-hidden="true">5</span><span class="label">Contact</span></a>
-        <a class="pin r" style="--r:3" href="#experience"><span class="leg" style="--n:6" aria-hidden="true">6</span><span class="label">Experience</span></a>
-        <a class="pin r" style="--r:2" href="#projects"><span class="leg" style="--n:7" aria-hidden="true">7</span><span class="label">Projects</span></a>
-        <a class="pin r" style="--r:1" href="#skills"><span class="leg" style="--n:8" aria-hidden="true">8</span><span class="label">Skills</span></a>
+        <span class="pin r nc" style="--r:4"><span class="leg" data-n="5" style="--n:5" aria-hidden="true"></span><span class="label">Contact<span class="sr-only">, not connected yet</span></span></span>
+        <span class="pin r nc" style="--r:3"><span class="leg" data-n="6" style="--n:6" aria-hidden="true"></span><span class="label">Experience<span class="sr-only">, not connected yet</span></span></span>
+        <span class="pin r nc" style="--r:2"><span class="leg" data-n="7" style="--n:7" aria-hidden="true"></span><span class="label">Projects<span class="sr-only">, not connected yet</span></span></span>
+        <span class="pin r nc" style="--r:1"><span class="leg" data-n="8" style="--n:8" aria-hidden="true"></span><span class="label">Skills<span class="sr-only">, not connected yet</span></span></span>
       </nav>
-      <figcaption id="pin-cap">Pin configuration, top view. Left pins reach me; right pins jump to a section.</figcaption>
+      <figcaption id="pin-cap">Pin configuration, top view. Pins light up as they are connected</figcaption>
     </figure>
   </div>
 
-  <section class="prose" aria-labelledby="about-h">
+  <section class="prose" id="about" aria-labelledby="about-h">
     <h2 id="about-h">About</h2>
     <p>I work on electronics from the board up: designing the PCB, writing the firmware that runs on it, programming the PLCs that control the machines around it, and designing the apps people use to operate it.</p>
-    <p class="fill">Add a sentence or two about where you work now and the kind of problems you like solving.</p>
   </section>
 
-  <section id="skills" aria-labelledby="skills-h">
-    <h2 id="skills-h">Skills</h2>
+  <section id="skills" aria-labelledby="skills-h" hidden>
+    <h2 id="skills-h"><span class="pad" data-n="8" aria-hidden="true"></span>Skills</h2>
     <div class="table-scroll">
       <table>
         <thead>
@@ -333,62 +330,64 @@
     </div>
   </section>
 
-  <section id="projects" aria-labelledby="projects-h">
-    <h2 id="projects-h">Projects</h2>
-    <ul class="projects">
+  <section id="projects" aria-labelledby="projects-h" hidden>
+    <h2 id="projects-h"><span class="pad" data-n="7" aria-hidden="true"></span>Projects</h2>
+    <ul class="rows">
       <li>
         <h3 class="fill">Project name</h3>
-        <p class="fill">One or two sentences: what it does, what problem it solved, and your part in it.</p>
-        <p class="built fill">Built with: the boards, chips, tools and languages you used</p>
+        <p class="fill">One or two sentences: what it does, what problem it solved, and your part in it</p>
+        <p class="meta fill">Built with the boards, chips, tools and languages you used</p>
       </li>
       <li>
         <h3 class="fill">Project name</h3>
-        <p class="fill">One or two sentences: what it does, what problem it solved, and your part in it.</p>
-        <p class="built fill">Built with: the boards, chips, tools and languages you used</p>
+        <p class="fill">One or two sentences: what it does, what problem it solved, and your part in it</p>
+        <p class="meta fill">Built with the boards, chips, tools and languages you used</p>
       </li>
       <li>
         <h3 class="fill">Project name</h3>
-        <p class="fill">One or two sentences: what it does, what problem it solved, and your part in it.</p>
-        <p class="built fill">Built with: the boards, chips, tools and languages you used</p>
+        <p class="fill">One or two sentences: what it does, what problem it solved, and your part in it</p>
+        <p class="meta fill">Built with the boards, chips, tools and languages you used</p>
       </li>
     </ul>
   </section>
 
-  <section id="experience" aria-labelledby="exp-h">
-    <h2 id="exp-h">Experience</h2>
-    <ol class="history" reversed>
+  <section id="experience" aria-labelledby="exp-h" hidden>
+    <h2 id="exp-h"><span class="pad" data-n="6" aria-hidden="true"></span>Experience</h2>
+    <ol class="rows" reversed>
       <li>
-        <span class="when fill">2024 – now</span>
+        <span class="meta fill">2024 – now</span>
         <h3 class="fill">Role, Company</h3>
-        <p class="fill">What you work on there, in one or two lines.</p>
+        <p class="fill">What you work on there, in one or two lines</p>
       </li>
       <li>
-        <span class="when fill">2022 – 2024</span>
+        <span class="meta fill">2022 – 2024</span>
         <h3 class="fill">Role, Company</h3>
-        <p class="fill">What you worked on there, in one or two lines.</p>
+        <p class="fill">What you worked on there, in one or two lines</p>
       </li>
     </ol>
   </section>
 
-  <section id="education" aria-labelledby="edu-h">
+  <section id="education" aria-labelledby="edu-h" hidden>
     <h2 id="edu-h">Education</h2>
-    <ol class="history" reversed>
+    <ol class="rows" reversed>
       <li>
-        <span class="when fill">Year</span>
+        <span class="meta fill">Year</span>
         <h3 class="fill">Degree, College</h3>
-        <p class="fill">Branch or specialisation, and anything worth noting.</p>
+        <p class="fill">Branch or specialisation, and anything worth noting</p>
       </li>
     </ol>
   </section>
 </main>
 
-<footer class="wrap contact" id="contact" aria-labelledby="contact-h">
-  <h2 id="contact-h">Contact</h2>
-  <p>The quickest way to reach me is email: <a class="fill" href="mailto:you@example.com">you@example.com</a></p>
-  <ul class="links">
-    <li><a href="https://www.linkedin.com/in/">LinkedIn</a></li>
-    <li><a href="https://github.com/">GitHub</a></li>
-  </ul>
+<footer class="wrap site-foot">
+  <section class="contact" id="contact" aria-labelledby="contact-h" hidden>
+    <h2 id="contact-h"><span class="pad" data-n="5" aria-hidden="true"></span>Contact</h2>
+    <p>The quickest way to reach me is email: <a class="fill" href="mailto:you@example.com">you@example.com</a></p>
+    <ul class="links">
+      <li><a class="fill" href="https://www.linkedin.com/in/">LinkedIn</a></li>
+      <li><a class="fill" href="https://github.com/">GitHub</a></li>
+    </ul>
+  </section>
   <p class="colophon">© 2026 Venkatesh S</p>
 </footer>
 </body>
